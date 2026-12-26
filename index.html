@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>選股條件填寫測試</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#111,#f3f3f3);--field:light-dark(#b8f5d0,#123d27);--line:light-dark(#767676,#8c8c8c);--soft:light-dark(#f1f1f1,#1d1d1d);--err:light-dark(#b00020,#ff9aa8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+header{background:var(--field);padding:14px 16px}header div,main{max-width:760px;margin:auto}main{padding:24px 16px 64px}
+h1{font-size:30px;line-height:1.25;margin:.2em 0 .5em}h2{font-size:22px;margin:1.2em 0 .4em}p{margin:.5em 0}
+.card{background:var(--field);padding:18px 20px;border-radius:10px;font-size:20px}.card p{margin:.3em 0}
+.say{background:var(--soft);padding:12px 16px;border-radius:14px 14px 14px 2px;margin:12px 0;width:fit-content;max-width:100%}
+.me{border-radius:14px 14px 2px 14px;margin-left:auto;border:1px solid var(--line);background:none}
+button,input,select,textarea{font:inherit;color:inherit;min-height:48px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:8px 12px}
+input,select,textarea{width:100%}button{cursor:pointer}
+button.go{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700;padding:10px 28px;margin-top:20px}
+label.opt{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:8px 0;min-height:48px;cursor:pointer}
+label.opt input{width:22px;min-height:22px;flex:none}label.opt:has(:checked){background:var(--field)}
+.row{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.3fr) minmax(0,1fr);gap:10px;margin:10px 0;align-items:end}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row label:first-child{grid-column:1/-1}}
+.row label{font-size:16px}.rate{display:flex;gap:6px;flex-wrap:wrap}.rate label{flex:1 0 38px;justify-content:center;flex-direction:column;gap:2px;padding:6px 2px;margin:0}
+fieldset{border:0;padding:0;margin:22px 0}legend{font-weight:700;padding:0;margin-bottom:6px}
+details{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:0 14px}summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:48px}dl{margin:0 0 12px}dt{font-weight:700;margin-top:8px}dd{margin:0}
+.err{color:var(--err);font-weight:700;min-height:1.6em}.small{font-size:16px}:focus-visible{outline:3px solid light-dark(#0050c8,#8fc0ff);outline-offset:2px}
+</style></head><body>
+<header><div id="top" aria-live="polite">選股條件填寫測試</div></header><main id="app"></main>
+<script>
+{
+const V='1.3',KEY='i2a-study-1',app=document.getElementById('app'),top=document.getElementById('top');
+const M=[['close_raw','股價（收盤價）','元',1],['PER','本益比（股價是每股一年獲利的幾倍）','倍',1],['PBR','股價淨值比','倍',1],['dividend_yield','現金殖利率（一年現金股利占股價）','%',1],['dividend_years','連續配息年數','年',1],['ret_1d','當日漲跌幅（下跌填負數）','%',1],['ret_5d','近 5 日漲跌幅（下跌填負數）','%',1],['vol_ratio20','當日成交量是前 20 日均量的幾倍','倍',1],['vol5_ratio20','近 5 日均量是再之前 20 日均量的幾倍','倍',1],['turnover20','20 日平均每日成交金額','億元',1e8],['mktcap','市值','億元',1e8],['vol_1y','近 1 年年化波動度','%',1],['range_last20','近 20 日振幅（最高與最低的差距）','%',1],['roe_ttm','近四季股東權益報酬率（ROE）','%',1],['roe_min_5y','近 5 年中最低的一年 ROE','%',1],['roa_ttm','近四季資產報酬率（ROA）','%',1],['debt_ratio','負債比（負債占資產）','%',1],['current_ratio','流動比率','倍',1],['rev_yoy_m','單月營收年增率（與去年同月比）','%',1],['rev_yoy_3m','近 3 個月營收年增率','%',1],['margin_chg_10d','融資餘額 10 日增加幅度','%',1],['margin_down_10d','融資餘額 10 日減少幅度','%',1],['trust_buy_days','投信連續買超天數','天',1],['inst_net_buy_days','外資或投信連續買超天數','天',1]];
+const T={
+NB09:{s:'最近在盤整的股票',c:['過去 20 天，股價最高和最低的差距，最多 8%。'],m:'請選擇您所定義的「盤整」型態，以便為您轉換成可執行的篩選條件。',q:[['盤整','請問您希望「盤整」股票符合以下哪一種技術特徵？',['近 20 日振幅小於 10%','近期布林帶寬收縮（壓縮中）','近 60 日振幅逐段收斂（VCP 形態）']]]},
+NB01:{s:'殖利率高又穩定配息的公司',c:['你想靠股票領現金。每投入 100 元，一年至少要領回 5 元現金股利。','公司至少要連續 10 年都有發股利。'],m:'請幫我確認您對「高殖利率」與「穩定配息」的具體標準，以便轉換為執行條件。',q:[['殖利率高','請問您希望「殖利率高」的具體門檻是多少？',['現金殖利率大於 5%','現金殖利率大於 6%','現金殖利率大於 7%']],['穩定配息','請問您對「穩定配息」的定義是什麼？',['連續配息 5 年以上','連續配息 10 年以上','直接套用策略庫的「高股息存股」策略']]]},
+NB02:{s:'爆量大漲的股票',c:['你想找今天突然熱起來的股票。今天的成交量，至少是前 20 天平均的 3 倍。','今天的股價至少漲 5%。'],m:'請先選擇「爆量」與「大漲」的具體定義，以便轉換為篩選條件。',q:[['爆量','請問「爆量」的成交量要達到前 20 日均量的幾倍才算？',['成交量是前 20 日均量的 2 倍以上','成交量是前 20 日均量的 3 倍以上','成交量是前 20 日均量的 5 倍以上']],['大漲','請問「大漲」的當日漲幅大約是多少？',['當日漲幅大於等於 5%','當日漲幅大於等於 7%（接近漲停）','當日漲幅達 9.5% 以上（亮燈漲停）']]]},
+NB08:{s:'股價不貴的績優股',c:['你想撿便宜又穩的公司。股價最多是每股一年獲利的 12 倍。','過去 5 年，每一年的股東權益報酬率（ROE）都至少 10%。'],m:'請先選擇「股價不貴」與「績優股」您偏好的定義與門檻。',q:[['股價不貴','請問「股價不貴」希望用哪種估值指標來定義？',['本益比 (PER) 低於 15 倍','股價淨值比 (PBR) 低於 1.5 倍','淨值比百分位小於 30%（歷史相對便宜）']],['績優股','請問「績優股」希望用哪種財務品質指標來定義？',['近四季 ROE 大於 15%','近 5 年皆獲利且 ROE 表現穩定','使用巴菲特式品質股策略 (Q1)']]]},
+NB04:{s:'波動不要太大的股票',c:['你怕股價起伏太大。過去一年的年化波動度，最多 25%。'],m:'請選擇您偏好的低波動定義方式，以協助您轉換為可執行的條件。',q:[['波動不要太大','請問您希望用哪種方式來定義「波動不要太大」？',['近 1 年年化波動度較低（後 50%）','近 20 日振幅較小（例如小於 5%）','直接套用低波動學術策略（Q3）']]]},
+NB11:{s:'價格親民、交易活絡的股票',c:['你的預算不多，一股最多付 50 元。','你也怕賣不掉。過去 20 天，平均每天的成交金額至少 3 億元。'],m:'請協助選擇「價格親民」與「交易活絡」的具體定義，以便轉換為可執行的篩選條件。',q:[['價格親民','請問「價格親民」是指大約在什麼以下的股價？',['50 元以下','100 元以下','200 元以下']],['交易活絡','請問「交易活絡」希望用哪種方式定義？',['20 日平均成交值大於 5 億元','成交值排名前 500 名','成交量是前 20 日均量的 2 倍以上（放量）']]]},
+NB06:{s:'獲利能力好、負債不高的公司',c:['你想找會賺錢的公司。最近四季的股東權益報酬率（ROE）至少 15%。','欠的錢不能太多，負債最多占資產的 40%。'],m:'請協助選擇您對「獲利能力好」與「負債不高」的具體定義，以便轉換成可執行的選股條件。',q:[['獲利能力好','請問「獲利能力好」希望用哪個財務指標來定義？',['近四季 ROE (股東權益報酬率) 大於 15%','近四季 ROA (資產報酬率) 大於 8%','近 5 年皆獲利且 ROE 穩健']],['負債不高','請問「負債不高」的具體門檻為何？',['負債比率低於 50%','負債比率低於 40%']]]},
+NB03:{s:'營收表現亮眼的小型股',c:['你想找正在成長的公司。最近一個月的營收，至少比去年同月多 40%。','公司規模要小，總市值最多 100 億元。'],m:'「營收表現亮眼」與「小型股」較為主觀，請協助填寫具體門檻以便轉化為選股條件。',q:[['營收表現亮眼','請選擇您對「營收表現亮眼」的具體定義：',['單月營收年增率大於 20%','近 3 月營收年增率大於 20%','單月營收創 12 個月新高']],['小型股','請選擇您對「小型股」的市值規模定義：',['市值在 50 億元以下','市值在 100 億元以下','市值排名在後 50%']]]},
+NB10:{s:'融資大幅減少的股票',c:['你想找借錢買股票的人正在退場的股票。10 天內，融資餘額至少減少 15%。'],m:'請選擇您對「融資大幅減少」的具體定義門檻。',q:[['融資大幅減少','請問「融資大幅減少」是指哪一種條件？',['近 10 日融資餘額減少超過 10%','近 10 日融資餘額減少超過 20%']]]}};
+const G=[['本益比（PER）','股價除以每股一年的獲利。30 倍表示股價是一年獲利的 30 倍。'],['股價淨值比（PBR）','股價除以每股淨值。淨值是公司資產扣掉負債後的價值。'],['現金殖利率','一年的現金股利除以股價。股價 100 元、配 3 元，就是 3%。'],['股東權益報酬率（ROE）','公司用股東的錢賺到多少，以百分比表示。'],['資產報酬率（ROA）','公司用全部資產賺到多少，以百分比表示。'],['負債比','負債占全部資產的百分比。'],['營收年增率','這段期間的營收，比去年同期增加多少百分比。'],['市值','公司全部股票的總價值，代表公司規模。'],['成交量、均量','成交量是買賣的股數；均量是一段期間每天的平均。'],['成交金額（成交值）','買賣的總金額。'],['振幅','一段期間內，股價最高和最低的差距。'],['年化波動度','股價起伏的程度，換算成一年。數字越大，起伏越大。'],['融資餘額','投資人借錢買股票、還沒還的總額。']];
+const SETS=[['NB01','NB02','NB08','NB04'],['NB11','NB06','NB03','NB10']];
+const RATE=['這種方式很容易使用','我清楚知道每一步要做什麼','我有把握條件符合題目卡的意思'];
+let st={i:0,ans:[],rate:{}},t0=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.n)st=o}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function steps(n){const k=(n-1)%4,r=Math.floor((n-1)/4)%4,rot=a=>a.map((_,i)=>a[(i+r)%4]),m=k<2?['chat','form']:['form','chat'],s=k%2?[1,0]:[0,1];
+ return m.flatMap((x,b)=>[['intro',x,b],['task',x,'NB09',1],...rot(SETS[s[b]]).map(q=>['task',x,q,0]),['rate',x]]).concat([['end']])}
+const show=(h)=>{app.innerHTML=h;scrollTo(0,0)},go=()=>{st.i++;save();draw()},err=m=>{document.getElementById('err').textContent=m};
+const val=n=>{const e=app.querySelector(`[name="${n}"]:checked`);return e?e.value:''};
+function start(){top.textContent='選股條件填寫測試';
+ show(`<h1>把選股想法說清楚</h1><p>這個測試比較兩種操作方式：回答電腦的提問，以及填寫表單。約 10 到 15 分鐘，不需要懂投資。</p>
+ <h2>開始前請先看</h2><p>測試的是操作方式，不是您的能力。題目沒有要您判斷股票好壞，也不提供投資建議。</p><p>您可以自由決定要不要參加，隨時可以關掉頁面離開，不會有任何影響。學生參加與否和成績無關，老師也不會記錄誰有參加。</p><p>頁面不會問姓名或聯絡方式，只記錄隨機編號、您的作答、作答時間和幾題意見。結果會整理成統計，用在學術論文。您在「回答提問」部分寫的回答，會匿名交給 Google 的 AI 模型轉成選股條件，請不要寫入個人資料。</p>
+ <h2>基本資料</h2> <fieldset><legend>您買過股票或基金嗎？</legend>${['有','沒有'].map((x,i)=>`<label class="opt"><input type="radio" name="exp" id="exp${i}" value="${x}">${x}</label>`).join('')}</fieldset>
+ <label class="opt"><input type="checkbox" id="ok">我已滿 18 歲，沒有填過「選股想法審題表」，看過以上說明，自願參加</label><p class="err" id="err" role="alert"></p><button class="go" id="b">開始</button>`);
+ document.getElementById('b').onclick=()=>{const n=1+Math.floor(Math.random()*9600);if(!val('exp'))return err('請選擇有沒有買過股票或基金');if(!document.getElementById('ok').checked)return err('請先勾選同意參加');st={n,exp:val('exp'),i:0,ans:[],rate:{},at:Date.now()};save();draw()}}
+function card(q){return `<div class="card"><p><b>題目卡：假設您想要的是</b></p>${T[q].c.map(x=>`<p>${x}</p>`).join('')}</div><details id="gl"><summary>名詞說明（看不懂時點這裡）</summary><dl>${G.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl></details>`}
+function draw(){if(!st.n)return start();const S=steps(st.n),s=S[st.i],done=S.slice(0,st.i).filter(x=>x[0]=='task'&&!x[3]).length;
+ top.textContent=s[0]=='end'?'已完成':`已完成 ${done}／8 題`;({intro,task,rate,end})[s[0]](...s.slice(1))}
+function intro(m,b){show(`<h1>${b?'第二':'第一'}部分：${m=='chat'?'回答提問':'填寫表單'}</h1><p>${m=='chat'?'電腦會先收到一句選股想法，再問您細節。請照題目卡回答，可以點選項，也可以自己填。選項不一定有符合的，不符合時請自己填。':'請照題目卡選指標、方向，再填數字。需要兩個條件時，按「再加一個條件」。'}</p><p>先練習 1 題，再做 4 題。題目卡會一直留在畫面上，看不懂的詞可以點「名詞說明」。請獨自完成，不要查資料或問人。</p><button class="go" id="b">開始練習</button>`);document.getElementById('b').onclick=go}
+function finish(m,q,p,a){if(!p)st.ans.push([q,m,Math.round((Date.now()-t0)/1000),a]);go()}
+function task(m,q,p){t0=Date.now();const d=T[q],h=`<h1>${p?'練習題':'請完成這一題'}</h1>${card(q)}`;
+ if(m=='chat'){show(h+`<div class="say me">${d.s}</div><div class="say">${d.m}</div><p>選項和題目卡不一樣時，請選「自己填」，照題目卡寫。</p>`+d.q.map((x,i)=>`<fieldset><legend>${x[1]}</legend>${x[2].map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" id="q${i}_${j}" value="${j}">${o}</label>`).join('')}<label class="opt"><input type="radio" name="q${i}" id="q${i}_x" value="x">自己填</label><input id="t${i}" aria-label="自己填的回答" placeholder="用自己的話寫"></fieldset>`).join('')+`<p class="err" id="err" role="alert"></p><button class="go" id="b">送出回答</button>`);
+  d.q.forEach((x,i)=>{document.getElementById('t'+i).oninput=()=>{document.getElementById(`q${i}_x`).checked=true}});
+  document.getElementById('b').onclick=()=>{const a=[];for(let i=0;i<d.q.length;i++){const v=val('q'+i),t=document.getElementById('t'+i).value.trim();if(!v)return err('還有問題沒有回答');if(v=='x'&&!t)return err('選「自己填」時，請寫下回答');a.push(v=='x'?t:+v)}finish(m,q,p,a)}}
+ else{show(h+`<p>選股想法：${d.s}</p><p>題目卡有兩個要求時，請按「再加一個條件」，兩個都要填。</p><div id="rows"></div><button id="add">再加一個條件</button><p class="err" id="err" role="alert"></p><button class="go" id="b">送出條件</button>`);let k=0;const rows=document.getElementById('rows');
+  const add=()=>{const i=k++,e=document.createElement('div');e.className='row';e.innerHTML=`<label>指標<select id="m${i}"><option value="">請選擇</option>${M.map((x,j)=>`<option value="${j}">${x[1]}</option>`).join('')}</select></label><label>方向<select id="o${i}"><option value="">請選擇</option><option value="ge">以上（含）</option><option value="le">以下（含）</option></select></label><label><span id="u${i}">數字</span><input id="v${i}" inputmode="text" autocomplete="off"></label>`;rows.append(e);document.getElementById('m'+i).onchange=ev=>{document.getElementById('u'+i).textContent=ev.target.value===''?'數字':`數字（${M[ev.target.value][2]}）`};if(k>=4)document.getElementById('add').hidden=true};add();
+  document.getElementById('add').onclick=add;
+  document.getElementById('b').onclick=()=>{const a=[];for(let i=0;i<k;i++){const x=document.getElementById('m'+i).value,o=document.getElementById('o'+i).value,v=document.getElementById('v'+i).value.trim().replace(/[０-９．－]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[−–]/g,'-').replace(/[,%\s]/g,'');if(!x&&!o&&!v)continue;if(!x||!o||v===''||!isFinite(+v))return err('每個條件都要選指標、方向，並填數字');a.push([M[x][0],o,+v])}if(!a.length)return err('請至少填一個條件');finish(m,q,p,a)}}}
+function rate(m){show(`<h1>剛才的${m=='chat'?'回答提問':'填寫表單'}，您覺得如何？</h1><p>1 是非常不同意，7 是非常同意。</p>${RATE.map((r,i)=>`<fieldset><legend>${r}</legend><div class="rate">${[1,2,3,4,5,6,7].map(v=>`<label class="opt"><input type="radio" name="r${i}" id="r${i}_${v}" value="${v}">${v}</label>`).join('')}</div></fieldset>`).join('')}<p class="err" id="err" role="alert"></p><button class="go" id="b">下一步</button>`);
+ document.getElementById('b').onclick=()=>{const a=RATE.map((_,i)=>+val('r'+i));if(a.includes(0))return err('還有題目沒有選');st.rate[m]=a;go()}}
+function end(){if(!st.pref){show(`<h1>最後一題</h1><fieldset><legend>如果要常常使用，您比較想用哪一種？</legend>${[['chat','回答提問'],['form','填寫表單'],['same','都可以']].map(x=>`<label class="opt"><input type="radio" name="p" id="p_${x[0]}" value="${x[0]}">${x[1]}</label>`).join('')}</fieldset><p><label for="why">原因（可以不填，請勿寫個人資料）</label><textarea id="why" rows="3" maxlength="200"></textarea></p><p class="err" id="err" role="alert"></p><button class="go" id="b">完成</button>`);
+  document.getElementById('b').onclick=()=>{if(!val('p'))return err('請選一個');st.pref=val('p');st.why=document.getElementById('why').value.trim();st.end=Date.now();save();draw()};return}
+ const code='I2A'+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({v:V,n:st.n,e:st.exp,a:st.ans,r:st.rate,p:st.pref,w:st.why,s:Math.round((st.end-st.at)/1000)}))))+'END';
+ show(`<h1>完成了，謝謝您</h1><p>最後一步：請複製下面的結果碼，貼給邀請您的人。沒有傳回結果碼，作答就不會被收到。</p><textarea id="code" rows="7" readonly aria-label="結果碼">${esc(code)}</textarea><button class="go" id="b">複製結果碼</button><p id="err" class="err" role="status"></p><p class="small">結果碼從 I2A 開始，到 END 結束，請整段貼上。</p><button id="nx">換另一位作答</button>`);
+ let sure=0;document.getElementById('nx').onclick=e=>{if(!sure++){e.target.textContent='確定結果碼已傳出？再按一次就清除';return}st={i:0,ans:[],rate:{}};try{localStorage.removeItem(KEY)}catch(x){}draw()};
+ document.getElementById('b').onclick=async()=>{const c=document.getElementById('code');c.focus();c.select();try{await navigator.clipboard.writeText(code);err('已複製，請貼給邀請您的人')}catch(e){err('請長按上面的文字，選「複製」')}}}
+draw();
+}
+</script></body></html>
